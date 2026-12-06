@@ -3,7 +3,7 @@ import { Link, NavLink, Navigate, Route, Routes, useParams } from "react-router-
 import { money, when } from "./format";
 import companyDirectory from "./data/companies.json";
 
-type Company = { id: string; name: string; industry?: string; city?: string; province?: string; website?: string; phone?: string; siteGrade?: string; websiteSummary?: string; score?: number; priorityFa?: string; activity?: string; productsFa?: string; processesFa?: string; ppInjectionEvidenceFa?: string; ppEvidenceUrl?: string; capacityText?: string; verificationFa?: string; lastVerifiedAt?: string; discoveredAt?: string; sourceUrl: string; breakdownFa?: string; contacts: { kind: string; value: string; sourceUrl: string }[]; products: string[]; processes: string[]; materials: { polymerCode: string; polymerNameFa: string; processFa: string; rationaleFa: string; evidenceFa: string; evidenceKind: number; evidenceUrl?: string; gradeHint?: string; confidence?: number }[] };
+type Company = { id: string; name: string; industry?: string; city?: string; province?: string; website?: string; phone?: string; siteGrade?: string; websiteSummary?: string; score?: number; priorityFa?: string; activity?: string; productsFa?: string; processesFa?: string; ppInjectionEvidenceFa?: string; ppEvidenceUrl?: string; capacityText?: string; verificationFa?: string; lastVerifiedAt?: string; discoveredAt?: string; sourceUrl: string; sourceLabel?: string; injectionWork?: boolean; breakdownFa?: string; contacts: { kind: string; value: string; sourceUrl: string }[]; products: string[]; processes: string[]; materials: { polymerCode: string; polymerNameFa: string; processFa: string; rationaleFa: string; evidenceFa: string; evidenceKind: number; evidenceUrl?: string; gradeHint?: string; confidence?: number }[] };
 const localCompanies = companyDirectory as unknown as Company[];
 
 export function App() {
@@ -13,8 +13,9 @@ export function App() {
         <Link className="brand" to="/">صنایع و واحدهای تولیدی</Link>
         <nav>
           <NavLink to="/" end>صنایع</NavLink>
+          <NavLink to="/groups/injection-wikiplast">تزریقی‌های ویکی‌پلاست</NavLink>
+          <NavLink to="/groups/injection-web">تزریقی‌های اینترنت</NavLink>
           <NavLink to="/grades/a">تولیدی‌های گرید A</NavLink>
-          <NavLink to="/groups/pp-appliance">مصرف‌کنندگان PP تزریقی</NavLink>
         </nav>
         <Link className="start" to="/customers">واحدهای تولیدی</Link>
       </header>
@@ -22,6 +23,8 @@ export function App() {
         <Routes>
           <Route path="/" element={<IndustriesPage />} />
           <Route path="/industries/:slug" element={<IndustryPage />} />
+          <Route path="/groups/injection-wikiplast" element={<InjectionDirectoryPage source="wikiplast" />} />
+          <Route path="/groups/injection-web" element={<InjectionDirectoryPage source="web" />} />
           <Route path="/grades/a" element={<GradeAPage />} />
           <Route path="/groups/pp-appliance" element={<PpAppliancePage />} />
           <Route path="/customers" element={<CustomersPage />} />
@@ -73,10 +76,41 @@ function PpAppliancePage() {
         <p className="muted">{money(matched.length)} واحد مرتبط. «برآورد» از مصرف تأییدشده جداست.</p>
         <table>
           <thead><tr><th>واحد تولیدی</th><th>تولیدات/فعالیت</th><th>فرایند</th><th>وضعیت PP تزریقی</th><th>تلفن</th><th>منبع</th></tr></thead>
-          <tbody>{matched.map(row => <tr key={row.id}><td><Link to={`/customers/${row.id}`}>{row.name}</Link></td><td>{row.activity || row.websiteSummary || row.productsFa || "شرح محصول ثبت نشده"}</td><td>{row.processesFa || "تزریق از شرح فعالیت استنباط شده"}</td><td>{row.ppInjectionEvidenceFa || "مشتری بالقوه؛ مصرف PP تأیید نشده"}{row.ppEvidenceUrl && <> · <a href={row.ppEvidenceUrl}>شاهد</a></>}</td><td className="ltr">{row.phone || "—"}</td><td><a href={row.sourceUrl}>ویکی‌پلاست</a>{row.website ? <> · <a href={row.website}>سایت شرکت</a></> : null}</td></tr>)}</tbody>
+          <tbody>{matched.map(row => <tr key={row.id}><td><Link to={`/customers/${row.id}`}>{row.name}</Link></td><td>{row.activity || row.websiteSummary || row.productsFa || "شرح محصول ثبت نشده"}</td><td>{row.processesFa || "تزریق از شرح فعالیت استنباط شده"}</td><td>{row.ppInjectionEvidenceFa || "مشتری بالقوه؛ مصرف PP تأیید نشده"}{row.ppEvidenceUrl && <> · <a href={row.ppEvidenceUrl}>شاهد</a></>}</td><td className="ltr">{row.phone || "—"}</td><td><a href={row.sourceUrl}>{row.sourceLabel || "منبع شرکت"}</a>{row.website ? <> · <a href={row.website}>سایت شرکت</a></> : null}</td></tr>)}</tbody>
         </table>
         {matched.length === 0 && <p>در داده‌های فعلی واحدی با شاهد کافی برای این گروه ثبت نشده است.</p>}
         <section className="card"><h2>کاربرد صنعتی PP تزریقی</h2><p>منابع فنی کاربردهایی مانند قطعات ماشین لباسشویی، یخچال، ظرفشویی و لوازم کوچک را ذکر می‌کنند. این اطلاعات برای شناسایی مشتری بالقوه است و مصرف هر شرکت را ثابت نمی‌کند.</p><a href="https://www.scgchemicals.com/en/products-services/scg-solutions/consumer-products/home-appliances" target="_blank" rel="noreferrer">راهکار لوازم خانگی SCGC</a> · <a href="https://www.borealisgroup.com/storage/Datasheets/HB601WG-PDS-REG_WORLD-EN-V11-PDS-WORLD-25018-PDS_HB601WG_11_17012023.pdf" target="_blank" rel="noreferrer">برگه فنی Borealis PP HB601WG</a> · <a href="https://www.sabic.com/en/products/polymers/polypropylene-pp/sabic-ppcompound" target="_blank" rel="noreferrer">کامپاند PP سابیک</a></section>
+      </div>
+    </div>
+  );
+}
+
+function InjectionDirectoryPage({ source }: { source: "wikiplast" | "web" }) {
+  const wikiOnly = source === "wikiplast";
+  const matched = localCompanies.filter(row => row.injectionWork && (!wikiOnly || row.sourceLabel === "ویکی‌پلاست"));
+  const title = wikiOnly ? "تزریق‌کارهای ویکی‌پلاست" : "همه تزریق‌کارهای پیدا‌شده در اینترنت";
+  return (
+    <div>
+      <section className="hero compact">
+        <div className="kicker"><Link to="/">صنایع</Link></div>
+        <h1>{title}</h1>
+        <p>{wikiOnly ? "واحدهایی که در صفحه‌های ویکی‌پلاست، تزریق پلاستیک یا تولید قطعات تزریقی برایشان ثبت شده است." : "فهرست تجمیعیِ تولیدکنندگان و خدمات‌دهندگان تزریق از ویکی‌پلاست و وب‌سایت‌های رسمی شرکت‌ها؛ منبع هر پرونده کنار همان شرکت مشخص است."}</p>
+      </section>
+      <div className="page">
+        <div className="grid"><div className="card"><span className="muted">واحدهای این فهرست</span><div className="value">{money(matched.length)}</div></div><div className="card"><span className="muted">دارای تلفن عمومی</span><div className="value">{money(matched.filter(row => row.phone || row.contacts.some(contact => /تلفن|موبایل/.test(contact.kind))).length)}</div></div><div className="card"><span className="muted">شاهد تزریق</span><div className="value">ثبت‌شده در منبع</div></div></div>
+        <p className="muted">فقط واحدهایی نمایش داده می‌شوند که منبعشان فرایند تزریق یا تولید قطعه تزریقی را ذکر کرده باشد؛ تأمین‌کنندهٔ مواد و سازندهٔ دستگاه به‌تنهایی در این فهرست نیست.</p>
+        <table>
+          <thead><tr><th>شرکت</th><th>تولیدات و خدمات تزریق</th><th>محصولات</th><th>شهر/استان</th><th>تلفن</th><th>منبع شاهد</th></tr></thead>
+          <tbody>{matched.map(row => <tr key={row.id}>
+            <td><Link to={`/customers/${row.id}`}>{row.name}</Link>{row.siteGrade === "A" && <div><span className="badge ok">سایت گرید A</span></div>}</td>
+            <td>{row.activity || row.websiteSummary || row.processesFa || "تزریق پلاستیک در منبع ذکر شده است."}</td>
+            <td>{row.productsFa || row.products.join("، ") || "در منبع شرح داده نشده"}</td>
+            <td>{[row.city, row.province].filter(Boolean).join("، ") || "در منبع ذکر نشده"}</td>
+            <td className="ltr">{row.phone || row.contacts.find(contact => /تلفن|موبایل/.test(contact.kind))?.value || "در منبع نیست"}</td>
+            <td><a href={row.sourceUrl} target="_blank" rel="noreferrer">{row.sourceLabel || "مشاهده منبع"} ↗</a>{row.website && <div><a href={row.website} target="_blank" rel="noreferrer">سایت شرکت ↗</a></div>}</td>
+          </tr>)}</tbody>
+        </table>
+        {matched.length === 0 && <p>در داده‌های فعلی واحد واجد شاهد ثبت نشده است.</p>}
       </div>
     </div>
   );
@@ -126,6 +160,16 @@ function IndustriesPage() {
         </div>
         <em>مشاهده دسته</em>
       </Link>
+      <Link className="grade-band" to="/groups/injection-wikiplast">
+        <span>ویکی</span>
+        <div><h2>تزریق‌کارهای ویکی‌پلاست</h2><p>فهرست جداگانهٔ واحدهایی که فرایند تزریق یا تولید قطعه تزریقی در صفحه ویکی‌پلاست‌شان ذکر شده است.</p></div>
+        <em>مشاهده فهرست</em>
+      </Link>
+      <Link className="grade-band" to="/groups/injection-web">
+        <span>وب</span>
+        <div><h2>همه تزریق‌کارهای پیدا‌شده در اینترنت</h2><p>فهرست تجمیعی از ویکی‌پلاست و وب‌سایت رسمی تولیدکننده‌ها؛ برای هر واحد، منبع و اطلاعات تماس عمومی نمایش داده می‌شود.</p></div>
+        <em>مشاهده فهرست</em>
+      </Link>
       <Link className="grade-band" to="/groups/pp-appliance">
         <span>PP</span>
         <div>
@@ -164,7 +208,7 @@ function IndustryPage() {
         <p>نوع محصول: {industry.products}</p>
       </section>
       <div className="page">
-        <p className="muted">{money(matched.length)} واحد با این صنعت در پایگاه هم‌خوان است. شماره فقط از صفحه عمومی ویکی‌پلاست همان واحد آمده است.</p>
+        <p className="muted">{money(matched.length)} واحد با این صنعت هم‌خوان است؛ منبع هر شرکت در صفحهٔ پروندهٔ آن مشخص شده است.</p>
         <table>
           <thead><tr><th>واحد تولیدی</th><th>تولیدات</th><th>نوع محصول</th><th>تلفن</th><th>استان</th></tr></thead>
           <tbody>{matched.slice(0, 200).map(row => <tr key={row.id}><td><Link to={`/customers/${row.id}`}>{row.name}</Link></td><td>{row.activity || "هنوز از صفحه واحد خوانده نشده"}</td><td>{row.productsFa || row.industry || "—"}</td><td className="ltr">{row.phone || "در منبع نیست"}</td><td>{row.province || "—"}</td></tr>)}</tbody>
@@ -291,7 +335,7 @@ function CustomerPage() {
       <header className="profile-hero">
         <div className="profile-mark">{company.name.slice(0, 1)}</div>
         <div className="profile-title"><div className="profile-eyebrow">پروندهٔ واحد تولیدی</div><h1>{company.name}</h1><div className="profile-subtitle">{company.industry || "گروه صنعتی ثبت‌نشده"}{location && <> <span>·</span> {location}</>}</div><div className="profile-badges">{company.siteGrade === "A" && <span className="badge ok">وب‌سایت گرید A</span>}{company.priorityFa && <span className="badge">اولویت {company.priorityFa}</span>}<span className="badge review">{company.verificationFa || "نیازمند بازبینی"}</span></div></div>
-        <div className="profile-actions">{company.website && <a className="profile-action primary-action" href={company.website} target="_blank" rel="noreferrer">وب‌سایت رسمی ↗</a>}<a className="profile-action" href={company.sourceUrl} target="_blank" rel="noreferrer">مشاهده در ویکی‌پلاست ↗</a></div>
+        <div className="profile-actions">{company.website && <a className="profile-action primary-action" href={company.website} target="_blank" rel="noreferrer">وب‌سایت رسمی ↗</a>}<a className="profile-action" href={company.sourceUrl} target="_blank" rel="noreferrer">مشاهده منبع ↗</a></div>
       </header>
       <div className="profile-stats">
         <div className="profile-stat"><span>امتیاز سرنخ</span><strong>{company.score ?? "—"}<small>{company.score != null ? " از ۱۰۰" : " هنوز محاسبه نشده"}</small></strong>{company.priorityFa && <em>{company.priorityFa}</em>}</div>
@@ -315,7 +359,7 @@ function CustomerPage() {
             {otherContacts.length > 0 && <div className="other-contacts">{otherContacts.map(item => { const href = /ایمیل/i.test(item.kind) ? `mailto:${item.value}` : item.value.startsWith("http") ? item.value : undefined; return <div className="contact-row" key={`${item.kind}-${item.value}`}><span>{item.kind}</span>{href ? <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noreferrer" : undefined}>{item.value}</a> : <strong>{item.value}</strong>}</div>; })}</div>}
           </section>
           <section className="card profile-section"><div className="section-heading"><div><span className="section-kicker">نشانی</span><h2>موقعیت واحد</h2></div></div><p className="location-text">{location || "شهر و استان در منبع ثبت نشده است."}</p>{mapUrl && <a className="map-link" href={mapUrl} target="_blank" rel="noreferrer">جست‌وجوی شرکت در نقشه ↗</a>}</section>
-          <section className="card profile-section"><div className="section-heading"><div><span className="section-kicker">پیگیری اطلاعات</span><h2>منابع و راستی‌آزمایی</h2></div></div><a className="source-row" href={company.sourceUrl} target="_blank" rel="noreferrer"><span>صفحهٔ ویکی‌پلاست</span><strong>مشاهده ↗</strong></a>{company.lastVerifiedAt && <div className="contact-row"><span>آخرین بررسی</span><strong>{when(company.lastVerifiedAt)}</strong></div>}<div className="contact-row"><span>ثبت در سامانه</span><strong>{when(company.discoveredAt)}</strong></div><p className="verification-note">اطلاعات تماس و تولیدات از منبع عمومی شرکت نقل شده‌اند. موارد مربوط به مواد اولیه، هرجا قطعی نباشند، به‌عنوان پیشنهاد احتمالی نمایش داده می‌شوند.</p></section>
+          <section className="card profile-section"><div className="section-heading"><div><span className="section-kicker">پیگیری اطلاعات</span><h2>منابع و راستی‌آزمایی</h2></div></div><a className="source-row" href={company.sourceUrl} target="_blank" rel="noreferrer"><span>{company.sourceLabel || "ویکی‌پلاست"}</span><strong>مشاهده ↗</strong></a>{company.lastVerifiedAt && <div className="contact-row"><span>آخرین بررسی</span><strong>{when(company.lastVerifiedAt)}</strong></div>}{company.discoveredAt && <div className="contact-row"><span>ثبت در سامانه</span><strong>{when(company.discoveredAt)}</strong></div>}<p className="verification-note">شرح تولیدات و راه تماس از منبع عمومی پیوندشده خوانده شده‌اند. پیشنهادهای مواد اولیه تا زمان تأیید شرکت، قطعی محسوب نمی‌شوند.</p></section>
         </aside>
       </div>
     </div>
