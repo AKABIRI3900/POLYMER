@@ -2,6 +2,10 @@ import { useState, type FormEvent } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useParams } from "react-router-dom";
 import { money, when } from "./format";
 import companyDirectory from "./data/companies.json";
+import shamsabadCompanies from "./data/shamsabad-injection-companies.json";
+
+type ShamsabadCompany = { id: string; name: string; activity: string; address: string; phone: string; website: string; sourceUrl: string; evidenceUrl: string; productsUrl: string; phoneUrl: string; materials: string; contactState: string; confidence: string };
+const shamsabadDirectory = shamsabadCompanies as ShamsabadCompany[];
 
 type Company = { id: string; name: string; industry?: string; city?: string; province?: string; website?: string; phone?: string; siteGrade?: string; websiteSummary?: string; score?: number; priorityFa?: string; activity?: string; productsFa?: string; processesFa?: string; ppInjectionEvidenceFa?: string; ppEvidenceUrl?: string; capacityText?: string; verificationFa?: string; lastVerifiedAt?: string; discoveredAt?: string; sourceUrl: string; sourceLabel?: string; injectionWork?: boolean; breakdownFa?: string; contacts: { kind: string; value: string; sourceUrl: string }[]; products: string[]; processes: string[]; materials: { polymerCode: string; polymerNameFa: string; processFa: string; rationaleFa: string; evidenceFa: string; evidenceKind: number; evidenceUrl?: string; gradeHint?: string; confidence?: number }[] };
 const localCompanies = companyDirectory as unknown as Company[];
@@ -15,6 +19,8 @@ export function App() {
           <NavLink to="/" end>صنایع</NavLink>
           <NavLink to="/groups/injection-wikiplast">تزریقی‌های ویکی‌پلاست</NavLink>
           <NavLink to="/groups/injection-web">تزریقی‌های اینترنت</NavLink>
+          <NavLink to="/groups/shamsabad-injection">تزریق‌کارهای شمس‌آباد</NavLink>
+          <NavLink to="/leads">مشتریان احتمالی</NavLink>
           <NavLink to="/grades/a">تولیدی‌های گرید A</NavLink>
         </nav>
         <Link className="start" to="/customers">واحدهای تولیدی</Link>
@@ -25,6 +31,8 @@ export function App() {
           <Route path="/industries/:slug" element={<IndustryPage />} />
           <Route path="/groups/injection-wikiplast" element={<InjectionDirectoryPage source="wikiplast" />} />
           <Route path="/groups/injection-web" element={<InjectionDirectoryPage source="web" />} />
+          <Route path="/groups/shamsabad-injection" element={<ShamsabadInjectionPage />} />
+          <Route path="/leads" element={<ProspectiveCustomersPage />} />
           <Route path="/grades/a" element={<GradeAPage />} />
           <Route path="/groups/pp-appliance" element={<PpAppliancePage />} />
           <Route path="/customers" element={<CustomersPage />} />
@@ -170,6 +178,16 @@ function IndustriesPage() {
         <div><h2>همه تزریق‌کارهای پیدا‌شده در اینترنت</h2><p>فهرست تجمیعی از ویکی‌پلاست و وب‌سایت رسمی تولیدکننده‌ها؛ برای هر واحد، منبع و اطلاعات تماس عمومی نمایش داده می‌شود.</p></div>
         <em>مشاهده فهرست</em>
       </Link>
+      <Link className="grade-band" to="/groups/shamsabad-injection">
+        <span>شمس‌آباد</span>
+        <div><h2>تزریق‌کارهای شهرک صنعتی شمس‌آباد</h2><p>فهرست واحدهای دارای نشانی و شاهد عمومی از فرایند تزریق؛ منبع و وضعیت هر مورد مشخص است.</p></div>
+        <em>مشاهده فهرست</em>
+      </Link>
+      <Link className="grade-band" to="/leads">
+        <span>فروش</span>
+        <div><h2>مشتریان احتمالی</h2><p>ری پلاستیک و تولیدکنندگان تزریق‌کار در فهرست سرنخ‌های فروش؛ مواد احتمالی از مصرف قطعی جدا شده‌اند.</p></div>
+        <em>مشاهده سرنخ‌ها</em>
+      </Link>
       <Link className="grade-band" to="/groups/pp-appliance">
         <span>PP</span>
         <div>
@@ -188,6 +206,51 @@ function IndustriesPage() {
             <em>ادامه بررسی</em>
           </Link>
         ))}
+      </div>
+    </div>
+  );
+}
+
+function ShamsabadInjectionPage() {
+  return (
+    <div>
+      <section className="hero compact">
+        <div className="kicker"><Link to="/">صنایع</Link></div>
+        <h1>تزریق‌کارهای شهرک صنعتی شمس‌آباد</h1>
+        <p>{money(shamsabadDirectory.length)} واحدی که منابع عمومی برایشان هم محل کارخانه در شمس‌آباد و هم محصول یا فرایند مرتبط با تزریق را ثبت کرده‌اند.</p>
+      </section>
+      <div className="page">
+        <p className="muted">این فهرست از صفحات رسمی شرکت‌ها و فهرست‌های عمومی کسب‌وکار تهیه شده است. درج نام به معنی تأیید فعالیت روز یا خرید مواد نیست؛ نشانی و شماره‌ها پیش از مراجعه یا تماس فروش دوباره بررسی شوند.</p>
+        <div className="table-wrap"><table>
+          <thead><tr><th>واحد تولیدی</th><th>محصولات و فعالیت</th><th>نشانی کارخانه</th><th>تلفن عمومی</th><th>مواد برای ارزیابی</th><th>شواهد</th></tr></thead>
+          <tbody>{shamsabadDirectory.map(row => <tr key={row.id}>
+            <td><strong>{row.name}</strong>{row.id === "rey-plastic-shamsabad" && <div><span className="badge ok">تماس انجام‌شده</span></div>}</td>
+            <td>{row.activity}</td><td>{row.address}</td>
+            <td className="ltr">{row.phoneUrl ? <a href={row.phoneUrl} target="_blank" rel="noreferrer">{row.phone}</a> : row.phone}</td>
+            <td>{row.materials}</td>
+            <td><a href={row.sourceUrl} target="_blank" rel="noreferrer">پرونده و نشانی ↗</a><div><a href={row.evidenceUrl} target="_blank" rel="noreferrer">شاهد تزریق ↗</a></div>{row.website && <div><a href={row.website} target="_blank" rel="noreferrer">وب‌سایت ↗</a></div>}<small className="muted">{row.confidence}</small></td>
+          </tr>)}</tbody>
+        </table></div>
+      </div>
+    </div>
+  );
+}
+
+function ProspectiveCustomersPage() {
+  return (
+    <div>
+      <section className="hero compact">
+        <div className="kicker"><Link to="/">صنایع</Link></div>
+        <h1>فهرست مشتریان احتمالی</h1>
+        <p>سرنخ‌های فروش مواد پلیمری در میان واحدهای تزریق‌کار شمس‌آباد؛ تماس ثبت‌شده برای ری پلاستیک مشخص است.</p>
+      </section>
+      <div className="page">
+        <div className="card"><h2>ری پلاستیک</h2><p>طبق اطلاعات کاربر، تماس تلفنی انجام شده است. نتیجهٔ مکالمه، شخص مخاطب، گرید مصرفی و حجم خرید هنوز ثبت نشده‌اند.</p><Link to="/groups/shamsabad-injection">مشاهدهٔ پرونده در فهرست شمس‌آباد ←</Link></div>
+        <p className="muted">ماده‌های پیشنهادی صرفاً فرضیهٔ اولیه براساس نوع محصول‌اند و به‌عنوان مصرف تأییدشده نمایش داده نمی‌شوند.</p>
+        <div className="table-wrap"><table>
+          <thead><tr><th>شرکت</th><th>محصول/فرایند مستند</th><th>مواد احتمالی برای گفت‌وگوی فروش</th><th>تماس</th><th>منبع</th></tr></thead>
+          <tbody>{shamsabadDirectory.map(row => <tr key={row.id}><td><strong>{row.name}</strong><div className="muted">{row.contactState}</div></td><td>{row.activity}</td><td>{row.materials}</td><td className="ltr">{row.phoneUrl ? <a href={row.phoneUrl} target="_blank" rel="noreferrer">{row.phone}</a> : row.phone}</td><td><a href={row.sourceUrl} target="_blank" rel="noreferrer">منبع شرکت ↗</a></td></tr>)}</tbody>
+        </table></div>
       </div>
     </div>
   );
